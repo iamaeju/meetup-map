@@ -1432,7 +1432,8 @@ button {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-soft);
-  flex: 1;
+  flex: 1 1 120px;
+  min-width: 0;
 }
 
 .modal input,
@@ -1462,6 +1463,7 @@ button {
 
 .form-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
