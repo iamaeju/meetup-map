@@ -19,10 +19,15 @@ import { isFirebaseConfigured } from './lib/firebase';
 import {
   subscribeToMeetups,
   createMeetup,
+  updateMeetup,
+  deleteMeetup,
   joinMeetup,
   leaveMeetup,
   joinWaitlist,
   leaveWaitlist,
+  kickParticipant,
+  addStaff,
+  removeStaff,
 } from './lib/meetupsStore';
 import AuthScreen from './components/AuthScreen';
 import FirebaseSetupNotice from './components/FirebaseSetupNotice';
@@ -125,6 +130,7 @@ function AuthedApp({ currentUser, onUserChange }) {
 
   const [selectedId, setSelectedId] = useState(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [editingMeetup, setEditingMeetup] = useState(null);
   const [pickMode, setPickMode] = useState(false);
   const [pickedLocation, setPickedLocation] = useState(null);
   const [dmTarget, setDmTarget] = useState(null);
@@ -186,7 +192,16 @@ function AuthedApp({ currentUser, onUserChange }) {
 
   const handlePick = (loc) => setPickedLocation(loc);
 
-  const openCreateModal = () => setShowCreate(true);
+  const openCreateModal = () => {
+    setEditingMeetup(null);
+    setShowCreate(true);
+  };
+  const openEditModal = (meetup) => {
+    setEditingMeetup(meetup);
+    setPickedLocation({ lat: meetup.lat, lng: meetup.lng });
+    setSelectedId(null);
+    setShowCreate(true);
+  };
   const handleStartPickLocation = () => {
     setPickMode(true);
     setTab('home');
@@ -202,17 +217,38 @@ function AuthedApp({ currentUser, onUserChange }) {
   const openMeetup = (id) => setSelectedId(id);
 
   const handleCreateSubmit = async (data) => {
-    const ref = await createMeetup(data);
+    if (editingMeetup) {
+      await updateMeetup(editingMeetup.id, data);
+      setSelectedId(editingMeetup.id);
+    } else {
+      const ref = await createMeetup(data);
+      setSelectedId(ref.id);
+    }
     setShowCreate(false);
+    setEditingMeetup(null);
     setPickMode(false);
     setPickedLocation(null);
     setTab('home');
-    setSelectedId(ref.id);
   };
 
   const closeCreateModal = () => {
     setShowCreate(false);
+    setEditingMeetup(null);
     setPickMode(false);
+  };
+
+  const handleDeleteMeetup = async (id) => {
+    await deleteMeetup(id);
+    setSelectedId(null);
+  };
+
+  const handleKickParticipant = (id, name) => kickParticipant(id, name);
+  const handleToggleStaff = (meetup, name) => {
+    if (meetup.staff?.includes(name)) {
+      removeStaff(meetup.id, name);
+    } else {
+      addStaff(meetup.id, name);
+    }
   };
 
   const handleProfileImageChange = async (dataUrl) => {
@@ -370,6 +406,10 @@ function AuthedApp({ currentUser, onUserChange }) {
                 onLeave={handleLeave}
                 onWaitlist={handleWaitlist}
                 onLeaveWaitlist={handleLeaveWaitlist}
+                onEdit={openEditModal}
+                onDelete={handleDeleteMeetup}
+                onKick={handleKickParticipant}
+                onToggleStaff={handleToggleStaff}
               />
             </div>
           </div>
@@ -407,6 +447,8 @@ function AuthedApp({ currentUser, onUserChange }) {
         {showCreate && (
           <div style={{ display: pickMode ? 'none' : 'block' }}>
             <CreateMeetupModal
+              currentUser={CURRENT_USER}
+              editingMeetup={editingMeetup}
               pickedLocation={pickedLocation}
               onPickLocation={handleStartPickLocation}
               onClose={closeCreateModal}

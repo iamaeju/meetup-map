@@ -50,7 +50,7 @@ function SchedulePanel({ meetup }) {
 }
 
 function LocationPanel({ meetup, currentUser }) {
-  const mapUrl = `https://map.kakao.com/link/map/${encodeURIComponent(meetup.title)},${meetup.lat},${meetup.lng}`;
+  const mapUrl = `https://map.kakao.com/link/map/${meetup.lat},${meetup.lng}`;
 
   const shareToChat = () => {
     sendMeetupMessage(meetup.id, currentUser, `📍 모임 장소: ${meetup.address}\n${mapUrl}`);

@@ -2,20 +2,23 @@ import { useState } from 'react';
 import { CATEGORIES } from '../data/meetups';
 import { WEEKDAY_LABELS, FREQUENCY_OPTIONS, END_TYPE_OPTIONS } from '../lib/recurrence';
 
-const EMPTY_FORM = {
-  title: '',
-  category: 'food',
-  hostName: '',
-  isBusiness: false,
-  address: '',
-  description: '',
-  date: '',
-  time: '',
-  durationMin: 60,
-  capacity: 6,
-  condition: '',
-  price: '무료',
-};
+function emptyForm(hostName) {
+  return {
+    title: '',
+    category: 'food',
+    hostName,
+    isBusiness: false,
+    address: '',
+    description: '',
+    date: '',
+    time: '',
+    durationMin: 60,
+    capacity: 6,
+    condition: '',
+    price: '무료',
+    photo: '',
+  };
+}
 
 const EMPTY_RECURRENCE = {
   enabled: false,
@@ -26,14 +29,79 @@ const EMPTY_RECURRENCE = {
   endDate: '',
 };
 
-export default function CreateMeetupModal({ pickedLocation, onPickLocation, onClose, onSubmit }) {
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [recurrence, setRecurrence] = useState(EMPTY_RECURRENCE);
+function resizeImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const maxSize = 800;
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.7));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function dateFromStartAt(startAt) {
+  if (!startAt) return { date: '', time: '' };
+  const [date, time] = startAt.split('T');
+  return { date, time: (time || '').slice(0, 5) };
+}
+
+export default function CreateMeetupModal({ currentUser, editingMeetup, pickedLocation, onPickLocation, onClose, onSubmit }) {
+  const isEdit = Boolean(editingMeetup);
+  const [form, setForm] = useState(() => {
+    if (editingMeetup) {
+      const { date, time } = dateFromStartAt(editingMeetup.startAt);
+      return {
+        title: editingMeetup.title,
+        category: editingMeetup.category,
+        hostName: editingMeetup.hostName,
+        isBusiness: editingMeetup.isBusiness || false,
+        address: editingMeetup.address,
+        description: editingMeetup.description || '',
+        date,
+        time,
+        durationMin: editingMeetup.durationMin,
+        capacity: editingMeetup.capacity,
+        condition: editingMeetup.condition || '',
+        price: editingMeetup.price || '무료',
+        photo: editingMeetup.photos?.[0] || '',
+      };
+    }
+    return emptyForm(currentUser);
+  });
+  const [recurrence, setRecurrence] = useState(editingMeetup?.recurrence?.enabled ? editingMeetup.recurrence : EMPTY_RECURRENCE);
   const [error, setError] = useState('');
+  const [uploading, setUploading] = useState(false);
 
   const update = (key) => (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     setForm((f) => ({ ...f, [key]: value }));
+  };
+
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const dataUrl = await resizeImageFile(file);
+      setForm((f) => ({ ...f, photo: dataUrl }));
+    } catch {
+      setError('사진을 불러오지 못했어요. 다른 사진으로 시도해주세요.');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const updateRecurrence = (patch) => setRecurrence((r) => ({ ...r, ...patch }));
@@ -47,8 +115,8 @@ export default function CreateMeetupModal({ pickedLocation, onPickLocation, onCl
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.title.trim() || !form.hostName.trim() || !form.address.trim()) {
-      setError('모임 이름, 호스트 이름, 주소는 필수예요.');
+    if (!form.title.trim() || !form.address.trim()) {
+      setError('모임 이름, 주소는 필수예요.');
       return;
     }
     if (!pickedLocation) {
@@ -72,7 +140,7 @@ export default function CreateMeetupModal({ pickedLocation, onPickLocation, onCl
     onSubmit({
       title: form.title.trim(),
       category: form.category,
-      hostName: form.hostName.trim(),
+      hostName: form.hostName,
       isBusiness: form.isBusiness,
       address: form.address.trim(),
       lat: pickedLocation.lat,
@@ -83,6 +151,7 @@ export default function CreateMeetupModal({ pickedLocation, onPickLocation, onCl
       capacity: Math.max(1, Number(form.capacity) || 1),
       condition: form.condition.trim() || '누구나 참여 가능',
       price: form.price.trim() || '무료',
+      photos: form.photo ? [form.photo] : editingMeetup?.photos || [],
       recurrence: recurrence.enabled
         ? {
             enabled: true,
@@ -100,7 +169,7 @@ export default function CreateMeetupModal({ pickedLocation, onPickLocation, onCl
     <div className="modal-backdrop" onClick={onClose}>
       <form className="modal create-modal" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
         <div className="modal-header">
-          <h2>새 모임 만들기</h2>
+          <h2>{isEdit ? '모임 수정하기' : '새 모임 만들기'}</h2>
           <button type="button" className="detail-close" onClick={onClose}>
             ✕
           </button>
@@ -109,6 +178,17 @@ export default function CreateMeetupModal({ pickedLocation, onPickLocation, onCl
         <label>
           모임 이름
           <input value={form.title} onChange={update('title')} placeholder="예) 동네 북카페 독서모임" />
+        </label>
+
+        <label>
+          모임 대표 사진
+          <div className="meetup-photo-upload">
+            {form.photo && (
+              <img src={form.photo} alt="모임 대표 사진 미리보기" className="meetup-photo-preview" />
+            )}
+            <input type="file" accept="image/*" onChange={handlePhotoChange} />
+          </div>
+          {uploading && <span className="muted">업로드 중…</span>}
         </label>
 
         <div className="form-row">
@@ -123,8 +203,8 @@ export default function CreateMeetupModal({ pickedLocation, onPickLocation, onCl
             </select>
           </label>
           <label>
-            호스트 이름
-            <input value={form.hostName} onChange={update('hostName')} placeholder="가게 이름 또는 닉네임" />
+            모임장
+            <input value={form.hostName} disabled />
           </label>
         </div>
 
@@ -269,7 +349,7 @@ export default function CreateMeetupModal({ pickedLocation, onPickLocation, onCl
             취소
           </button>
           <button type="submit" className="btn btn-primary">
-            모임 등록하기
+            {isEdit ? '수정 완료' : '모임 등록하기'}
           </button>
         </div>
       </form>

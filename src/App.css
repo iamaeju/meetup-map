@@ -1724,6 +1724,7 @@ button {
 .dm-messages {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 16px 14px;
   display: flex;
   flex-direction: column;
@@ -1749,6 +1750,9 @@ button {
   border-radius: 16px 16px 16px 4px;
   font-size: 14px;
   line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 .dm-bubble-row.mine .dm-bubble {
   background: var(--accent);
@@ -1810,6 +1814,55 @@ button {
   height: 110px;
   border-radius: var(--radius-sm);
   flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+.detail-cover-photo {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  background-size: cover;
+  background-position: center;
+  margin-bottom: 12px;
+}
+
+.meetup-photo-upload {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.meetup-photo-preview {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.participant-chip-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.participant-chip-row .chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.participant-staff-tag {
+  font-size: 10px;
+}
+.participant-manage-btn {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.participant-manage-btn:hover {
+  color: var(--primary-dark, #666);
 }
 
 .meetup-chat-entry {
@@ -1826,6 +1879,8 @@ button {
   z-index: 60;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 .meetup-chat-room {

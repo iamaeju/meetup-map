@@ -4,6 +4,7 @@ import {
   addDoc,
   setDoc,
   updateDoc,
+  deleteDoc,
   doc,
   arrayUnion,
   arrayRemove,
@@ -40,10 +41,19 @@ export function subscribeToMeetups(callback) {
 export function createMeetup(data) {
   return addDoc(collection(db, COLLECTION), {
     ...data,
-    participants: [],
+    participants: [data.hostName],
+    staff: [],
     waitlist: [],
     status: 'open',
   });
+}
+
+export function updateMeetup(id, patch) {
+  return updateDoc(doc(db, COLLECTION, id), patch);
+}
+
+export function deleteMeetup(id) {
+  return deleteDoc(doc(db, COLLECTION, id));
 }
 
 export function joinMeetup(id, name) {
@@ -52,6 +62,19 @@ export function joinMeetup(id, name) {
 
 export function leaveMeetup(id, name) {
   return updateDoc(doc(db, COLLECTION, id), { participants: arrayRemove(name) });
+}
+
+// 모임장/운영진이 참여자를 내보냄
+export function kickParticipant(id, name) {
+  return updateDoc(doc(db, COLLECTION, id), { participants: arrayRemove(name) });
+}
+
+export function addStaff(id, name) {
+  return updateDoc(doc(db, COLLECTION, id), { staff: arrayUnion(name) });
+}
+
+export function removeStaff(id, name) {
+  return updateDoc(doc(db, COLLECTION, id), { staff: arrayRemove(name) });
 }
 
 export function joinWaitlist(id, name) {

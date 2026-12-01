@@ -1,6 +1,7 @@
 import { Share } from '@capacitor/share';
 import { CATEGORIES } from '../data/meetups';
 import { formatRecurrence, getNextOccurrence } from '../lib/recurrence';
+import { photoBackgroundValue } from '../lib/photoStyle';
 
 function formatDateTime(d) {
   const day = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
@@ -24,6 +25,10 @@ export default function MeetupDetail({
   onLeave,
   onWaitlist,
   onLeaveWaitlist,
+  onEdit,
+  onDelete,
+  onKick,
+  onToggleStaff,
 }) {
   if (!meetup) return null;
   const cat = CATEGORIES.find((c) => c.id === meetup.category);
@@ -33,9 +38,17 @@ export default function MeetupDetail({
   const isWaiting = meetup.waitlist.includes(currentUser);
   const isFollowing = following.includes(meetup.hostName);
   const isOwnHost = meetup.hostName === currentUser;
+  const isStaff = meetup.staff?.includes(currentUser);
+  const canManage = isOwnHost || isStaff;
   const isFavorite = favorites.includes(meetup.id);
   const recurrenceLabel = formatRecurrence(meetup.recurrence);
   const nextDate = getNextOccurrence(meetup);
+
+  const handleDelete = () => {
+    if (window.confirm('정말 이 모임을 삭제할까요? 삭제하면 되돌릴 수 없어요.')) {
+      onDelete?.(meetup.id);
+    }
+  };
 
   const handleShare = async () => {
     const url = `https://meetup-map-pearl.vercel.app/?meetup=${encodeURIComponent(String(meetup.id))}`;
@@ -68,10 +81,23 @@ export default function MeetupDetail({
         {recurrenceLabel && <span className="badge badge-recurring">🔁 {recurrenceLabel}</span>}
       </div>
       <h2>{meetup.title}</h2>
+      {meetup.photos?.[0] && (
+        <div className="detail-cover-photo" style={{ background: photoBackgroundValue(meetup.photos[0]) }} />
+      )}
       <div className="detail-host-row">
         <button className="detail-host detail-host-link" onClick={() => onOpenHostProfile?.(meetup.hostName)}>
-          호스트 · <strong>{meetup.hostName}</strong> ›
+          👑 모임장 · <strong>{meetup.hostName}</strong> ›
         </button>
+        {isOwnHost && (
+          <div className="detail-host-actions">
+            <button className="btn btn-secondary btn-small" onClick={() => onEdit?.(meetup)}>
+              ✏️ 수정
+            </button>
+            <button className="btn btn-danger btn-small" onClick={handleDelete}>
+              🗑 삭제
+            </button>
+          </div>
+        )}
         {!isOwnHost && (
           <div className="detail-host-actions">
             <button
@@ -94,7 +120,7 @@ export default function MeetupDetail({
           <h4>호스트가 올린 사진</h4>
           <div className="detail-photo-scroll">
             {meetup.photos.map((bg, i) => (
-              <div key={i} className="detail-photo" style={{ background: bg }} />
+              <div key={i} className="detail-photo" style={{ background: photoBackgroundValue(bg) }} />
             ))}
           </div>
         </div>
@@ -152,11 +178,37 @@ export default function MeetupDetail({
       <div className="detail-participants">
         <h4>참여자</h4>
         <div className="chip-list">
-          {meetup.participants.map((p) => (
-            <span key={p} className="chip">
-              {p}
-            </span>
-          ))}
+          {meetup.participants.map((p) => {
+            const isHostChip = p === meetup.hostName;
+            const isStaffChip = meetup.staff?.includes(p);
+            return (
+              <span key={p} className="participant-chip-row">
+                <span className="chip">
+                  {isHostChip ? '👑 ' : isStaffChip ? '🛠 ' : ''}
+                  {p}
+                </span>
+                {isOwnHost && !isHostChip && (
+                  <>
+                    <button
+                      className="participant-manage-btn"
+                      title={isStaffChip ? '운영진 해제' : '운영진으로 지정'}
+                      onClick={() => onToggleStaff?.(meetup, p)}
+                    >
+                      {isStaffChip ? '🛠✕' : '🛠+'}
+                    </button>
+                    <button className="participant-manage-btn" title="내보내기" onClick={() => onKick?.(meetup.id, p)}>
+                      ✕
+                    </button>
+                  </>
+                )}
+                {canManage && !isOwnHost && !isHostChip && p !== currentUser && (
+                  <button className="participant-manage-btn" title="내보내기" onClick={() => onKick?.(meetup.id, p)}>
+                    ✕
+                  </button>
+                )}
+              </span>
+            );
+          })}
           {meetup.participants.length === 0 && <span className="muted">아직 없어요</span>}
         </div>
         {meetup.waitlist.length > 0 && (

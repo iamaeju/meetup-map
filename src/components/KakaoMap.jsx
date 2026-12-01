@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { photoBackgroundValue } from '../lib/photoStyle';
 
 const DEFAULT_CENTER = { lat: 37.5563, lng: 126.9254 };
 
@@ -69,7 +70,7 @@ export default function KakaoMap({ meetups, selectedId, onSelect, pickMode, pick
 
       const bubble = document.createElement('div');
       bubble.className = 'kakao-pin-photo-bubble';
-      bubble.style.background = m.photos?.[0] || 'var(--primary)';
+      bubble.style.background = photoBackgroundValue(m.photos?.[0]) || 'var(--primary)';
       bubble.textContent = m.hostAvatar || '📍';
       content.appendChild(bubble);
 
