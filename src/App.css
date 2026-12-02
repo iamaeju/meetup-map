@@ -1824,7 +1824,9 @@ button {
   height: 110px;
   border-radius: var(--radius-sm);
   flex-shrink: 0;
-  background-size: cover;
+  background-color: #f1f1f3;
+  background-size: contain;
+  background-repeat: no-repeat;
   background-position: center;
 }
 
@@ -1832,7 +1834,9 @@ button {
   width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-md);
-  background-size: cover;
+  background-color: #f1f1f3;
+  background-size: contain;
+  background-repeat: no-repeat;
   background-position: center;
   margin-bottom: 12px;
 }
@@ -1847,7 +1851,9 @@ button {
   width: 84px;
   height: 84px;
   border-radius: var(--radius-sm);
-  background-size: cover;
+  background-color: #f1f1f3;
+  background-size: contain;
+  background-repeat: no-repeat;
   background-position: center;
   border: 1.5px solid var(--border-strong);
 }

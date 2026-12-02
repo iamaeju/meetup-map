@@ -70,8 +70,13 @@ export default function KakaoMap({ meetups, selectedId, onSelect, pickMode, pick
 
       const bubble = document.createElement('div');
       bubble.className = 'kakao-pin-photo-bubble';
-      bubble.style.background = photoBackgroundValue(m.photos?.[0]) || 'var(--primary)';
-      bubble.textContent = m.hostAvatar || '📍';
+      const photoBg = photoBackgroundValue(m.photos?.[0]);
+      if (photoBg) {
+        bubble.style.background = photoBg;
+      } else {
+        bubble.style.background = 'var(--primary)';
+        bubble.textContent = m.hostAvatar || m.title?.slice(0, 1) || '📍';
+      }
       content.appendChild(bubble);
 
       const tail = document.createElement('div');
