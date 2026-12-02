@@ -16,9 +16,11 @@ function emptyForm(hostName) {
     capacity: 6,
     condition: '',
     price: '무료',
-    photo: '',
+    photos: [],
   };
 }
+
+const MAX_PHOTOS = 5;
 
 const EMPTY_RECURRENCE = {
   enabled: false,
@@ -76,7 +78,7 @@ export default function CreateMeetupModal({ currentUser, editingMeetup, pickedLo
         capacity: editingMeetup.capacity,
         condition: editingMeetup.condition || '',
         price: editingMeetup.price || '무료',
-        photo: editingMeetup.photos?.[0] || '',
+        photos: editingMeetup.photos || [],
       };
     }
     return emptyForm(currentUser);
@@ -91,17 +93,22 @@ export default function CreateMeetupModal({ currentUser, editingMeetup, pickedLo
   };
 
   const handlePhotoChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []).slice(0, MAX_PHOTOS - form.photos.length);
+    e.target.value = '';
+    if (files.length === 0) return;
     setUploading(true);
     try {
-      const dataUrl = await resizeImageFile(file);
-      setForm((f) => ({ ...f, photo: dataUrl }));
+      const dataUrls = await Promise.all(files.map(resizeImageFile));
+      setForm((f) => ({ ...f, photos: [...f.photos, ...dataUrls].slice(0, MAX_PHOTOS) }));
     } catch {
       setError('사진을 불러오지 못했어요. 다른 사진으로 시도해주세요.');
     } finally {
       setUploading(false);
     }
+  };
+
+  const removePhoto = (index) => {
+    setForm((f) => ({ ...f, photos: f.photos.filter((_, i) => i !== index) }));
   };
 
   const updateRecurrence = (patch) => setRecurrence((r) => ({ ...r, ...patch }));
@@ -151,7 +158,7 @@ export default function CreateMeetupModal({ currentUser, editingMeetup, pickedLo
       capacity: Math.max(1, Number(form.capacity) || 1),
       condition: form.condition.trim() || '누구나 참여 가능',
       price: form.price.trim() || '무료',
-      photos: form.photo ? [form.photo] : editingMeetup?.photos || [],
+      photos: form.photos,
       recurrence: recurrence.enabled
         ? {
             enabled: true,
@@ -181,14 +188,22 @@ export default function CreateMeetupModal({ currentUser, editingMeetup, pickedLo
         </label>
 
         <label>
-          모임 대표 사진
-          <div className="meetup-photo-upload">
-            {form.photo && (
-              <img src={form.photo} alt="모임 대표 사진 미리보기" className="meetup-photo-preview" />
+          모임 사진 (최대 {MAX_PHOTOS}장)
+          <div className="meetup-photo-grid">
+            {form.photos.map((photo, i) => (
+              <div key={i} className="meetup-photo-thumb" style={{ backgroundImage: `url(${photo})` }}>
+                <button type="button" className="meetup-photo-remove" onClick={() => removePhoto(i)}>
+                  ✕
+                </button>
+              </div>
+            ))}
+            {form.photos.length < MAX_PHOTOS && (
+              <label className="meetup-photo-add-btn">
+                <input type="file" accept="image/*" multiple onChange={handlePhotoChange} hidden />
+                {uploading ? '업로드 중…' : <>📷 모임 사진<br />등록하기</>}
+              </label>
             )}
-            <input type="file" accept="image/*" onChange={handlePhotoChange} />
           </div>
-          {uploading && <span className="muted">업로드 중…</span>}
         </label>
 
         <div className="form-row">

@@ -1439,6 +1439,8 @@ button {
 .modal input,
 .modal select,
 .modal textarea {
+  -webkit-appearance: none;
+  appearance: none;
   border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-sm);
   padding: 10px 12px;
@@ -1446,8 +1448,14 @@ button {
   font-weight: 500;
   font-family: inherit;
   color: var(--text);
+  background: #fff;
   width: 100%;
+  box-sizing: border-box;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.modal input[type='date'],
+.modal input[type='time'] {
+  min-height: 42px;
 }
 .modal input:focus,
 .modal select:focus,
@@ -1829,17 +1837,51 @@ button {
   margin-bottom: 12px;
 }
 
-.meetup-photo-upload {
-  display: flex;
-  align-items: center;
+.meetup-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 84px);
   gap: 10px;
 }
-.meetup-photo-preview {
-  width: 56px;
-  height: 56px;
+.meetup-photo-thumb {
+  position: relative;
+  width: 84px;
+  height: 84px;
   border-radius: var(--radius-sm);
-  object-fit: cover;
-  flex-shrink: 0;
+  background-size: cover;
+  background-position: center;
+  border: 1.5px solid var(--border-strong);
+}
+.meetup-photo-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.meetup-photo-add-btn {
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed var(--border-strong);
+  background: #f8f9f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-soft);
+  cursor: pointer;
+  line-height: 1.4;
 }
 
 .participant-chip-row {
@@ -2498,4 +2540,14 @@ button {
 .auth-terms-agree a {
   color: var(--accent-dark);
   font-weight: 700;
+}
+
+/* ---------- iOS 포커스 자동 확대(auto-zoom) 방지 ---------- */
+/* iOS Safari/WKWebView는 포커스된 입력 요소의 글자 크기가 16px 미만이면
+   화면을 자동으로 확대하는데, 확대된 상태가 다른 화면으로 돌아가도 풀리지 않아서
+   "화면 규격이 안 맞는다"는 버그로 보였음. 모든 입력 요소에 16px을 강제해서 원천 차단 */
+input,
+select,
+textarea {
+  font-size: 16px !important;
 }
