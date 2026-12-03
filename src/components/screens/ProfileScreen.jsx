@@ -7,15 +7,27 @@ import DeleteAccountScreen from './DeleteAccountScreen';
 import { isAdmin } from '../../lib/auth';
 import { photoBoxStyle } from '../../lib/photoStyle';
 
-function ProfileGridThumb({ meetup }) {
+function ProfileGridCard({ meetup, onOpenMeetup }) {
   const photo = meetup.photos?.[0];
   if (photo) {
-    return <span className="profile-grid-emoji profile-grid-photo" style={photoBoxStyle(photo, { size: 'cover' })} />;
+    return (
+      <button
+        className="profile-grid-item profile-grid-item-photo"
+        style={photoBoxStyle(photo, { size: 'cover' })}
+        onClick={() => onOpenMeetup(meetup.id)}
+      >
+        <span className="profile-grid-photo-overlay" />
+        <span className="profile-grid-title profile-grid-title-on-photo">{meetup.title}</span>
+      </button>
+    );
   }
   return (
-    <span className="profile-grid-emoji profile-grid-logo">
-      <img src="/brand-icon-original.jpg" alt="" />
-    </span>
+    <button className="profile-grid-item" onClick={() => onOpenMeetup(meetup.id)}>
+      <span className="profile-grid-emoji profile-grid-logo">
+        <img src="/brand-icon-original.jpg" alt="" />
+      </span>
+      <span className="profile-grid-title">{meetup.title}</span>
+    </button>
   );
 }
 
@@ -174,10 +186,7 @@ export default function ProfileScreen({
         {joined.length === 0 && <p className="muted">아직 참여한 모임이 없어요.</p>}
         <div className="profile-grid">
           {joined.map((m) => (
-            <button key={m.id} className="profile-grid-item" onClick={() => onOpenMeetup(m.id)}>
-              <ProfileGridThumb meetup={m} />
-              <span className="profile-grid-title">{m.title}</span>
-            </button>
+            <ProfileGridCard key={m.id} meetup={m} onOpenMeetup={onOpenMeetup} />
           ))}
         </div>
       </section>
@@ -187,10 +196,7 @@ export default function ProfileScreen({
           <h3>찜한 모임</h3>
           <div className="profile-grid">
             {favorited.map((m) => (
-              <button key={m.id} className="profile-grid-item" onClick={() => onOpenMeetup(m.id)}>
-                <ProfileGridThumb meetup={m} />
-                <span className="profile-grid-title">{m.title}</span>
-              </button>
+              <ProfileGridCard key={m.id} meetup={m} onOpenMeetup={onOpenMeetup} />
             ))}
           </div>
         </section>
@@ -201,10 +207,7 @@ export default function ProfileScreen({
           <h3>대기중인 모임</h3>
           <div className="profile-grid">
             {waiting.map((m) => (
-              <button key={m.id} className="profile-grid-item" onClick={() => onOpenMeetup(m.id)}>
-                <ProfileGridThumb meetup={m} />
-                <span className="profile-grid-title">{m.title}</span>
-              </button>
+              <ProfileGridCard key={m.id} meetup={m} onOpenMeetup={onOpenMeetup} />
             ))}
           </div>
         </section>

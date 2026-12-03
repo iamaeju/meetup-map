@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { feedPosts } from '../../data/meetups';
+import { useMemo, useState } from 'react';
 import BrandLogo from '../BrandLogo';
+import { photoBoxStyle } from '../../lib/photoStyle';
 
 const STACK_LIMIT = 4;
+const FALLBACK_GRADIENT = 'linear-gradient(135deg,#dae034,#8e9222)';
 
 function ParticipantStack({ meetup, currentUser, onOpenMeetup }) {
   if (!meetup) return null;
@@ -41,6 +42,26 @@ export default function FeedScreen({ meetups, onOpenMeetup, currentUser, followi
 
   const toggleLike = (id) => setLiked((prev) => ({ ...prev, [id]: !prev[id] }));
 
+  const feedImageStyle = (photo) => (photo ? photoBoxStyle(photo, { size: 'cover' }) : { background: FALLBACK_GRADIENT });
+
+  // 지도에 등록된 모든 모임을 피드 게시물로 사용
+  const posts = useMemo(
+    () =>
+      meetups.map((m) => ({
+        id: m.id,
+        meetup: m,
+        author: m.hostName,
+        avatar: m.hostAvatar || '🧑‍🤝‍🧑',
+        timeAgo: '',
+        image: m.photos?.[0] || null,
+        hasPhoto: Boolean(m.photos?.[0]),
+        caption: m.description || m.title,
+        likes: 0,
+        comments: 0,
+      })),
+    [meetups]
+  );
+
   if (view === 'grid') {
     return (
       <div className="screen feed-screen">
@@ -53,10 +74,12 @@ export default function FeedScreen({ meetups, onOpenMeetup, currentUser, followi
           </div>
         </div>
 
+        {posts.length === 0 && <p className="muted" style={{ padding: '0 18px' }}>아직 등록된 모임이 없어요.</p>}
+
         <div className="feed-grid">
-          {feedPosts.map((post) => (
+          {posts.map((post) => (
             <button key={post.id} className="feed-grid-item" onClick={() => setOpenPostId(post.id)}>
-              <div className="feed-grid-image" style={{ background: post.image }} />
+              <div className="feed-grid-image" style={feedImageStyle(post.image)} />
               <div className="feed-grid-overlay">
                 <span className="feed-grid-author">{post.avatar} {post.author}</span>
                 <span className="feed-grid-caption">{post.caption}</span>
@@ -70,9 +93,9 @@ export default function FeedScreen({ meetups, onOpenMeetup, currentUser, followi
             <div className="feed-grid-modal" onClick={(e) => e.stopPropagation()}>
               <button className="feed-grid-modal-close" onClick={() => setOpenPostId(null)}>✕</button>
               {(() => {
-                const post = feedPosts.find((p) => p.id === openPostId);
+                const post = posts.find((p) => p.id === openPostId);
                 if (!post) return null;
-                const meetup = meetups.find((m) => String(m.id) === String(post.meetupId));
+                const meetup = post.meetup;
                 const isFollowing = following.includes(post.author);
                 const isOwn = post.author === currentUser;
                 return (
@@ -97,7 +120,7 @@ export default function FeedScreen({ meetups, onOpenMeetup, currentUser, followi
                         </button>
                       )}
                     </div>
-                    <div className="feed-image" style={{ background: post.image }} />
+                    <div className="feed-image" style={feedImageStyle(post.image)} />
                     <div className="feed-post-actions">
                       <button
                         className={`feed-like-btn ${liked[post.id] ? 'liked' : ''}`}
@@ -138,9 +161,11 @@ export default function FeedScreen({ meetups, onOpenMeetup, currentUser, followi
         </div>
       </div>
 
+      {posts.length === 0 && <p className="muted" style={{ padding: '0 18px' }}>아직 등록된 모임이 없어요.</p>}
+
       <div className="feed-list">
-        {feedPosts.map((post) => {
-          const meetup = meetups.find((m) => String(m.id) === String(post.meetupId));
+        {posts.map((post) => {
+          const meetup = post.meetup;
           const isFollowing = following.includes(post.author);
           const isOwn = post.author === currentUser;
           return (
@@ -166,7 +191,7 @@ export default function FeedScreen({ meetups, onOpenMeetup, currentUser, followi
                 )}
               </div>
 
-              <div className="feed-image" style={{ background: post.image }} />
+              <div className="feed-image" style={feedImageStyle(post.image)} />
 
               <div className="feed-post-actions">
                 <button

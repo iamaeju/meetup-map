@@ -343,7 +343,7 @@ function AuthedApp({ currentUser, onUserChange }) {
 
           {tab === 'feed' && (
             <FeedScreen
-              meetups={allMeetups}
+              meetups={activeMeetups}
               onOpenMeetup={openMeetup}
               currentUser={CURRENT_USER}
               following={currentUser.following}
