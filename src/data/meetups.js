@@ -298,6 +298,7 @@ export function buildChatThreads(meetups, currentUser) {
       meetupId: m.id,
       title: m.title,
       avatar: m.hostAvatar || '💬',
+      photo: m.photos?.[0] || null,
       hostName: m.hostName,
       lastMessage: `${m.hostName}: 모임 전 꼭 확인해주세요! 장소는 ${m.address} 입니다.`,
       time: '방금',

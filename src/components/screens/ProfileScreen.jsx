@@ -5,6 +5,19 @@ import AdminHostApprovalScreen from './AdminHostApprovalScreen';
 import DutchpaySettlementScreen from './DutchpaySettlementScreen';
 import DeleteAccountScreen from './DeleteAccountScreen';
 import { isAdmin } from '../../lib/auth';
+import { photoBoxStyle } from '../../lib/photoStyle';
+
+function ProfileGridThumb({ meetup }) {
+  const photo = meetup.photos?.[0];
+  if (photo) {
+    return <span className="profile-grid-emoji profile-grid-photo" style={photoBoxStyle(photo, { size: 'cover' })} />;
+  }
+  return (
+    <span className="profile-grid-emoji profile-grid-logo">
+      <img src="/brand-icon-original.jpg" alt="" />
+    </span>
+  );
+}
 
 function daysSince(iso) {
   if (!iso) return 0;
@@ -162,7 +175,7 @@ export default function ProfileScreen({
         <div className="profile-grid">
           {joined.map((m) => (
             <button key={m.id} className="profile-grid-item" onClick={() => onOpenMeetup(m.id)}>
-              <span className="profile-grid-emoji">{m.hostAvatar || '📍'}</span>
+              <ProfileGridThumb meetup={m} />
               <span className="profile-grid-title">{m.title}</span>
             </button>
           ))}
@@ -175,7 +188,7 @@ export default function ProfileScreen({
           <div className="profile-grid">
             {favorited.map((m) => (
               <button key={m.id} className="profile-grid-item" onClick={() => onOpenMeetup(m.id)}>
-                <span className="profile-grid-emoji">{m.hostAvatar || '📍'}</span>
+                <ProfileGridThumb meetup={m} />
                 <span className="profile-grid-title">{m.title}</span>
               </button>
             ))}
@@ -189,7 +202,7 @@ export default function ProfileScreen({
           <div className="profile-grid">
             {waiting.map((m) => (
               <button key={m.id} className="profile-grid-item" onClick={() => onOpenMeetup(m.id)}>
-                <span className="profile-grid-emoji">{m.hostAvatar || '📍'}</span>
+                <ProfileGridThumb meetup={m} />
                 <span className="profile-grid-title">{m.title}</span>
               </button>
             ))}

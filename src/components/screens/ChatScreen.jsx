@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { subscribeThreads, subscribeMessages, sendMessage } from '../../lib/dm';
 import ReportBlockSheet from '../ReportBlockSheet';
+import { photoBoxStyle } from '../../lib/photoStyle';
 
 function formatTime(ts) {
   const d = new Date(ts);
@@ -137,7 +138,13 @@ export default function ChatScreen({
       <div className="chat-list">
         {threads.map((t) => (
           <button key={t.id} className="chat-row" onClick={() => onOpenMeetup(t.meetupId)}>
-            <span className="chat-avatar">{t.avatar}</span>
+            {t.photo ? (
+              <span className="chat-avatar chat-avatar-photo" style={photoBoxStyle(t.photo, { size: 'cover' })} />
+            ) : (
+              <span className="chat-avatar chat-avatar-logo">
+                <img src="/brand-icon-original.jpg" alt="" />
+              </span>
+            )}
             <div className="chat-row-text">
               <div className="chat-row-top">
                 <strong>{t.title}</strong>
