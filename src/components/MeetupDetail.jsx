@@ -1,7 +1,7 @@
 import { Share } from '@capacitor/share';
 import { CATEGORIES } from '../data/meetups';
 import { formatRecurrence, getNextOccurrence } from '../lib/recurrence';
-import { photoBackgroundValue } from '../lib/photoStyle';
+import { photoBoxStyle } from '../lib/photoStyle';
 
 function formatDateTime(d) {
   const day = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
@@ -73,7 +73,7 @@ export default function MeetupDetail({
         onClick={() => onToggleFavorite?.(meetup.id)}
         title={isFavorite ? '찜 해제' : '찜하기'}
       >
-        {isFavorite ? '❤️' : '🤍'}
+        {isFavorite ? '💚' : '🤍'}
       </button>
       <div className="meetup-card-top">
         <span className="badge badge-cat">{cat?.label ?? meetup.category}</span>
@@ -82,7 +82,7 @@ export default function MeetupDetail({
       </div>
       <h2>{meetup.title}</h2>
       {meetup.photos?.[0] && (
-        <div className="detail-cover-photo" style={{ background: photoBackgroundValue(meetup.photos[0]) }} />
+        <div className="detail-cover-photo" style={photoBoxStyle(meetup.photos[0])} />
       )}
       <div className="detail-host-row">
         <button className="detail-host detail-host-link" onClick={() => onOpenHostProfile?.(meetup.hostName)}>
@@ -120,7 +120,7 @@ export default function MeetupDetail({
           <h4>호스트가 올린 사진</h4>
           <div className="detail-photo-scroll">
             {meetup.photos.map((bg, i) => (
-              <div key={i} className="detail-photo" style={{ background: photoBackgroundValue(bg) }} />
+              <div key={i} className="detail-photo" style={photoBoxStyle(bg)} />
             ))}
           </div>
         </div>

@@ -72,7 +72,9 @@ export default function KakaoMap({ meetups, selectedId, onSelect, pickMode, pick
       bubble.className = 'kakao-pin-photo-bubble';
       const photoBg = photoBackgroundValue(m.photos?.[0]);
       if (photoBg) {
-        bubble.style.background = photoBg;
+        bubble.style.backgroundImage = photoBg;
+        bubble.style.backgroundSize = 'cover';
+        bubble.style.backgroundPosition = 'center';
       } else {
         bubble.style.background = 'var(--primary)';
         bubble.textContent = m.hostAvatar || m.title?.slice(0, 1) || '📍';

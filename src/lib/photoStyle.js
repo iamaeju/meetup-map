@@ -6,3 +6,17 @@ export function photoBackgroundValue(photo) {
   }
   return photo;
 }
+
+// background shorthand를 인라인 style로 쓰면 background-size 등 서브 속성이 전부 초기화되므로
+// 항상 이 헬퍼로 전체 속성을 함께 지정해야 함
+export function photoBoxStyle(photo, { size = 'contain', color = '#f1f1f3' } = {}) {
+  const value = photoBackgroundValue(photo);
+  if (!value) return {};
+  return {
+    background: value,
+    backgroundSize: size,
+    backgroundPosition: 'center',
+    backgroundRepeat: 'no-repeat',
+    backgroundColor: color,
+  };
+}
