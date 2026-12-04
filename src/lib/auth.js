@@ -53,6 +53,8 @@ function withDefaults(user) {
     following: user.following || [],
     favorites: user.favorites || [],
     blockedUsers: user.blockedUsers || [],
+    mutedThreads: user.mutedThreads || [],
+    hiddenThreads: user.hiddenThreads || [],
   };
 }
 
@@ -223,6 +225,22 @@ export async function toggleBlock(currentUserId, targetName) {
       : [...u.blockedUsers, targetName];
     return { ...u, blockedUsers };
   });
+}
+
+export async function toggleMuteThread(currentUserId, threadId) {
+  return updateUser(currentUserId, (u) => {
+    const mutedThreads = u.mutedThreads.includes(threadId)
+      ? u.mutedThreads.filter((t) => t !== threadId)
+      : [...u.mutedThreads, threadId];
+    return { ...u, mutedThreads };
+  });
+}
+
+export async function hideThread(currentUserId, threadId) {
+  return updateUser(currentUserId, (u) => ({
+    ...u,
+    hiddenThreads: u.hiddenThreads.includes(threadId) ? u.hiddenThreads : [...u.hiddenThreads, threadId],
+  }));
 }
 
 export async function toggleFavorite(currentUserId, meetupId) {

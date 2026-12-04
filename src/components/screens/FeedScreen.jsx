@@ -5,6 +5,34 @@ import { photoBoxStyle } from '../../lib/photoStyle';
 const STACK_LIMIT = 4;
 const FALLBACK_GRADIENT = 'linear-gradient(135deg,#dae034,#8e9222)';
 
+// 모임에 사진이 여러장이면 인스타그램처럼 옆으로 넘겨볼 수 있는 캐러셀, 아니면 사진 1장(또는 기본 그라데이션)만 표시
+function FeedImageCarousel({ photos = [] }) {
+  const [index, setIndex] = useState(0);
+  if (photos.length <= 1) {
+    const style = photos[0] ? photoBoxStyle(photos[0], { size: 'cover' }) : { background: FALLBACK_GRADIENT };
+    return <div className="feed-image" style={style} />;
+  }
+  const handleScroll = (e) => {
+    const i = Math.round(e.target.scrollLeft / e.target.clientWidth);
+    setIndex(i);
+  };
+  return (
+    <div className="feed-image-carousel">
+      <div className="feed-image-carousel-track" onScroll={handleScroll}>
+        {photos.map((photo, i) => (
+          <div key={i} className="feed-image feed-image-carousel-item" style={photoBoxStyle(photo, { size: 'cover' })} />
+        ))}
+      </div>
+      <div className="feed-image-carousel-dots">
+        {photos.map((_, i) => (
+          <span key={i} className={`feed-image-carousel-dot ${i === index ? 'active' : ''}`} />
+        ))}
+      </div>
+      <span className="feed-image-carousel-count">{index + 1}/{photos.length}</span>
+    </div>
+  );
+}
+
 function ParticipantStack({ meetup, currentUser, onOpenMeetup }) {
   if (!meetup) return null;
   const participants = meetup.participants;
@@ -120,7 +148,7 @@ export default function FeedScreen({ meetups, onOpenMeetup, currentUser, followi
                         </button>
                       )}
                     </div>
-                    <div className="feed-image" style={feedImageStyle(post.image)} />
+                    <FeedImageCarousel photos={meetup?.photos || []} />
                     <div className="feed-post-actions">
                       <button
                         className={`feed-like-btn ${liked[post.id] ? 'liked' : ''}`}
@@ -191,7 +219,7 @@ export default function FeedScreen({ meetups, onOpenMeetup, currentUser, followi
                 )}
               </div>
 
-              <div className="feed-image" style={feedImageStyle(post.image)} />
+              <FeedImageCarousel photos={meetup?.photos || []} />
 
               <div className="feed-post-actions">
                 <button

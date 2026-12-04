@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { subscribeThreads, subscribeMessages, sendMessage } from '../../lib/dm';
 import ReportBlockSheet from '../ReportBlockSheet';
+import SwipeableRow from '../SwipeableRow';
 import { photoBoxStyle } from '../../lib/photoStyle';
 
 function formatTime(ts) {
@@ -79,6 +80,10 @@ export default function ChatScreen({
   onConsumeDmTarget,
   blockedUsers = [],
   onToggleBlock,
+  mutedThreads = [],
+  onToggleMuteThread,
+  hiddenThreads = [],
+  onHideThread,
 }) {
   const [dmThreads, setDmThreads] = useState([]);
   const [openDmUser, setOpenDmUser] = useState(null);
@@ -106,7 +111,10 @@ export default function ChatScreen({
     );
   }
 
-  const visibleDmThreads = dmThreads.filter((t) => !blockedUsers.includes(t.otherUser));
+  const visibleDmThreads = dmThreads.filter(
+    (t) => !blockedUsers.includes(t.otherUser) && !hiddenThreads.includes(`dm:${t.otherUser}`)
+  );
+  const visibleMeetupThreads = threads.filter((t) => !hiddenThreads.includes(`meetup:${t.meetupId}`));
 
   return (
     <div className="screen chat-screen">
@@ -118,45 +126,67 @@ export default function ChatScreen({
         <>
           <p className="chat-section-title">다이렉트 메시지</p>
           <div className="chat-list">
-            {visibleDmThreads.map((t) => (
-              <button key={t.id} className="chat-row" onClick={() => setOpenDmUser(t.otherUser)}>
-                <span className="chat-avatar">👤</span>
-                <div className="chat-row-text">
-                  <div className="chat-row-top">
-                    <strong>{t.otherUser}</strong>
-                    {t.lastAt && <span className="chat-time">{formatTime(t.lastAt)}</span>}
-                  </div>
-                  <p className="chat-last-message">{t.lastMessage || '대화를 시작해보세요'}</p>
-                </div>
-              </button>
-            ))}
+            {visibleDmThreads.map((t) => {
+              const threadKey = `dm:${t.otherUser}`;
+              return (
+                <SwipeableRow
+                  key={t.id}
+                  muted={mutedThreads.includes(threadKey)}
+                  onMute={() => onToggleMuteThread?.(threadKey)}
+                  onDelete={() => onHideThread?.(threadKey)}
+                >
+                  <button className="chat-row" onClick={() => setOpenDmUser(t.otherUser)}>
+                    <span className="chat-avatar">👤</span>
+                    <div className="chat-row-text">
+                      <div className="chat-row-top">
+                        <strong>{t.otherUser}</strong>
+                        {t.lastAt && <span className="chat-time">{formatTime(t.lastAt)}</span>}
+                      </div>
+                      <p className="chat-last-message">{t.lastMessage || '대화를 시작해보세요'}</p>
+                    </div>
+                    {mutedThreads.includes(threadKey) && <span className="chat-muted-badge">🔕</span>}
+                  </button>
+                </SwipeableRow>
+              );
+            })}
           </div>
         </>
       )}
 
       <p className="chat-section-title">모임 대화</p>
       <div className="chat-list">
-        {threads.map((t) => (
-          <button key={t.id} className="chat-row" onClick={() => onOpenMeetup(t.meetupId)}>
-            {t.photo ? (
-              <span className="chat-avatar chat-avatar-photo" style={photoBoxStyle(t.photo, { size: 'cover' })} />
-            ) : (
-              <span className="chat-avatar chat-avatar-logo">
-                <img src="/brand-icon-original.jpg" alt="" />
-              </span>
-            )}
-            <div className="chat-row-text">
-              <div className="chat-row-top">
-                <strong>{t.title}</strong>
-                <span className="chat-time">{t.time}</span>
-              </div>
-              <p className="chat-last-message">{t.lastMessage}</p>
-            </div>
-            {t.unread > 0 && <span className="chat-unread">{t.unread}</span>}
-          </button>
-        ))}
+        {visibleMeetupThreads.map((t) => {
+          const threadKey = `meetup:${t.meetupId}`;
+          return (
+            <SwipeableRow
+              key={t.id}
+              muted={mutedThreads.includes(threadKey)}
+              onMute={() => onToggleMuteThread?.(threadKey)}
+              onDelete={() => onHideThread?.(threadKey)}
+            >
+              <button className="chat-row" onClick={() => onOpenMeetup(t.meetupId)}>
+                {t.photo ? (
+                  <span className="chat-avatar chat-avatar-photo" style={photoBoxStyle(t.photo, { size: 'cover' })} />
+                ) : (
+                  <span className="chat-avatar chat-avatar-logo">
+                    <img src="/brand-icon-original.jpg" alt="" />
+                  </span>
+                )}
+                <div className="chat-row-text">
+                  <div className="chat-row-top">
+                    <strong>{t.title}</strong>
+                    <span className="chat-time">{t.time}</span>
+                  </div>
+                  <p className="chat-last-message">{t.lastMessage}</p>
+                </div>
+                {mutedThreads.includes(threadKey) && <span className="chat-muted-badge">🔕</span>}
+                {t.unread > 0 && <span className="chat-unread">{t.unread}</span>}
+              </button>
+            </SwipeableRow>
+          );
+        })}
 
-        {threads.length === 0 && visibleDmThreads.length === 0 && (
+        {visibleMeetupThreads.length === 0 && visibleDmThreads.length === 0 && (
           <div className="empty-state">
             <p className="empty-emoji">💬</p>
             <p>참여한 모임이 없어요.</p>

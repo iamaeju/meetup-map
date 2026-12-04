@@ -11,6 +11,8 @@ import {
   toggleFollow,
   toggleFavorite,
   toggleBlock,
+  toggleMuteThread,
+  hideThread,
   updateUser,
   deleteAccount,
 } from './lib/auth';
@@ -298,6 +300,16 @@ function AuthedApp({ currentUser, onUserChange }) {
     onUserChange(updated);
   };
 
+  const handleToggleMuteThread = async (threadKey) => {
+    const updated = await toggleMuteThread(currentUser.id, threadKey);
+    onUserChange(updated);
+  };
+
+  const handleHideThread = async (threadKey) => {
+    const updated = await hideThread(currentUser.id, threadKey);
+    onUserChange(updated);
+  };
+
   const handleOpenMeetupChat = (id) => {
     setSelectedId(null);
     setOpenMeetupChatId(id);
@@ -361,6 +373,10 @@ function AuthedApp({ currentUser, onUserChange }) {
               onConsumeDmTarget={() => setDmTarget(null)}
               blockedUsers={currentUser.blockedUsers}
               onToggleBlock={handleToggleBlock}
+              mutedThreads={currentUser.mutedThreads}
+              onToggleMuteThread={handleToggleMuteThread}
+              hiddenThreads={currentUser.hiddenThreads}
+              onHideThread={handleHideThread}
             />
           )}
 
